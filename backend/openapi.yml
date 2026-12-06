@@ -103,6 +103,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /api/calculator/recommend:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalculatorInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalculatorResult'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
 components:
   schemas:
     ErrorResponse:
@@ -221,3 +243,104 @@ components:
       required:
         - slug
         - viewsCount
+    CalculatorInput:
+      type: object
+      properties:
+        areaSqm:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          example: 20
+        ceilingHeightM:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          default: 2.75
+          example: 2.75
+        insulation:
+          type: string
+          enum:
+            - poor
+            - average
+            - good
+          default: average
+          example: average
+        outerWalls:
+          type: integer
+          enum:
+            - 1
+            - 2
+            - 3
+          minimum: 0
+          exclusiveMinimum: true
+          example: 1
+        heatingSystem:
+          type: string
+          enum:
+            - central
+            - autonomous
+          default: autonomous
+          example: autonomous
+        deltaT:
+          type: integer
+          enum:
+            - 30
+            - 50
+            - 70
+          default: 50
+          example: 50
+      required:
+        - areaSqm
+    RadiatorRecommendation:
+      type: object
+      properties:
+        product:
+          $ref: '#/components/schemas/Product'
+        recommendedQuantity:
+          type: integer
+          minimum: 1
+          example: 2
+        unitHeatOutputW:
+          type: integer
+          minimum: 0
+          example: 100
+        totalHeatOutputW:
+          type: integer
+          minimum: 0
+          example: 200
+        estimatedPriceUah:
+          type: integer
+          minimum: 0
+          example: 5000
+        warnings:
+          type: array
+          items:
+            type: string
+          minItems: 0
+          maxItems: 5
+      required:
+        - product
+        - recommendedQuantity
+        - unitHeatOutputW
+        - totalHeatOutputW
+        - estimatedPriceUah
+        - warnings
+    CalculatorResult:
+      type: object
+      properties:
+        requiredHeatW:
+          type: integer
+          minimum: 0
+          example: 200
+        deltaT:
+          type: integer
+          minimum: 0
+          example: 50
+        recommendations:
+          type: array
+          items:
+            $ref: '#/components/schemas/RadiatorRecommendation'
+      required:
+        - requiredHeatW
+        - deltaT
+        - recommendations
